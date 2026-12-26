@@ -1,0 +1,11 @@
+.DS_Store
+.idea
+*.log
+tmp/
+
+.org-id-locations
+.stfolder/
+auto-save-list/
+config.org~
+eln-cache/
+elpaca/
