@@ -14,3 +14,5 @@ elpa/
 recentf.eld
 history
 org-roam.db
+tramp
+transient/

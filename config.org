@@ -63,7 +63,7 @@ Header information to appear at the top of config.org.
 (global-hl-line-mode 1) ;; highlights current line
 (global-visual-line-mode 1) ;; visual line mode by default
 (savehist-mode 1) ;; enables savehist mode, so that minibuffers have history
-(setq backup-directory-alist '(concat user-emacs-directory ".local/cache/backup/"))
+(setq backup-directory-alist '(concat user-emacs-directory ".local/cache/backup/")) ; backup destination
 #+end_src
 
 ** Autosave & Auto-revert buffers
@@ -161,8 +161,6 @@ For keybindings.
   (leader
     "." '(find-file :wk "Find file")
   )
-  
-  (global-set-key [escape] 'keyboard-quit)
   
   ;; Help
   (defun my/reload-emacs ()
@@ -303,6 +301,11 @@ To use vim motions.
   ) 
   :config
   (evil-mode)
+  (setq evil-transient-mouse-selection t)
+  (with-eval-after-load 'magit
+    (with-eval-after-load 'evil
+      (evil-define-key* '(normal motion visual) magit-mode-map
+        [mouse-1] #'mouse-set-point)))
 
   ;; To move by visual lines
   (define-key evil-normal-state-map (kbd "j") 'evil-next-visual-line)
@@ -334,6 +337,22 @@ To use vim motions.
 
   (add-hook 'org-follow-link-hook #'my/evil-center)
 
+  ;; Dwim <escape>
+  (defun my/evil-escape ()
+    "Force Evil normat state and run 'keyboard-quit' to clear active regions or prompts"
+    (interactive)
+    (when (bound-and-true-p evil-mode)
+      (evil-force-normal-state))
+    (keyboard-quit)
+  )
+
+  (keymap-global-set "<escape>" #'my/evil-escape)
+
+  (with-eval-after-load 'evil
+    (keymap-set evil-normal-state-map "<escape>" #'my/evil-escape)
+    (keymap-set evil-visual-state-map "<escape>" #'my/evil-escape)
+    (keymap-set evil-motion-state-map "<escape>" #'my/evil-escape)
+    (keymap-set evil-insert-state-map "<escape>" #'my/evil-escape))
 )
 
 ;; additional evil bindings
@@ -343,7 +362,7 @@ To use vim motions.
   :config
   (evil-collection-init)
 )
-
+  
 ;; Evil-surround to surround region with character (S-[CHAR])
 (use-package evil-surround
   :ensure t
@@ -351,6 +370,7 @@ To use vim motions.
   (global-evil-surround-mode 1)
 )
 #+end_src
+
 ** Menu & Menu Completion
 Packages to for different menus and their completion.
 
@@ -713,6 +733,7 @@ Text based git client for Emacs.
   :config
   (setq magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
 )
+
 #+end_src
 
 ** Git-timemachine
@@ -741,10 +762,21 @@ Text based git client for Emacs.
 Text and codee completion framework.
 
 #+begin_src emacs-lisp
+;; Company, complete anything
 (use-package company
   :ensure t
   :config
   (global-company-mode 1)
+)
+
+;; Cape, completion at point extensions
+(use-package cape
+  :ensure t
+  :init
+  (defun my/org-setup-cape ()
+    (add-hook 'completion-at-point-functions #'cape-elisp-block nil t)
+  )
+  (add-hook 'org-mode-hook #'my/org-setup-cape)
 )
 #+end_src
 
